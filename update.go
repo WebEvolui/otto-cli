@@ -39,6 +39,12 @@ func cmdUpdate() int {
 	if b := os.Getenv("OTTO_DOWNLOAD_BASE"); b != "" {
 		downloadBase = strings.TrimRight(b, "/")
 	}
+	if exe, err := os.Executable(); err == nil {
+		if real, err := filepath.EvalSymlinks(exe); err == nil && strings.Contains(real, "/Cellar/") {
+			fmt.Println("Installed with Homebrew. Update with: " + bold("brew upgrade otto"))
+			return 0
+		}
+	}
 	latest, err := fetch(downloadBase + "/latest.txt")
 	if err != nil {
 		fail("cannot check for updates: %v", err)

@@ -10,6 +10,12 @@ macOS and Linux:
 curl -fsSL https://secondbrain.webevolui.com/cli/install.sh | sh
 ```
 
+Homebrew (macOS and Linux):
+
+```sh
+brew install webevolui/tap/otto
+```
+
 Windows (PowerShell):
 
 ```powershell
