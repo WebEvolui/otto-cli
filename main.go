@@ -44,6 +44,9 @@ Usage:
   otto share list                Texts that arrived (from apps and agents)
   otto share get <id>            The full text of one
 
+  otto agent send --to NAME <text>   Message another AI agent of your account (otto agent help)
+  otto agent inbox | get | reply | wait | name | list
+
   otto tools                     List the Otto MCP tools
   otto call <tool> [k=v ...]     Call any tool (or one JSON object)
   otto update                    Update the CLI
@@ -114,7 +117,7 @@ func run(args []string) int {
 		fmt.Println("otto " + version)
 		return 0
 	}
-	if len(p.pos) == 0 || p.has("help") || p.has("h") {
+	if (len(p.pos) == 0 || p.has("help") || p.has("h")) && !(len(p.pos) > 0 && p.pos[0] == "agent") {
 		fmt.Print(usage)
 		return 0
 	}
@@ -187,6 +190,8 @@ func run(args []string) int {
 			}
 			return callTool(g, "get-transfer", map[string]any{"id": rest[1]})
 		}
+	case "agent", "agents":
+		return cmdAgent(g, p, rest)
 	case "tools":
 		return cmdTools(g)
 	case "call":
