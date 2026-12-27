@@ -70,7 +70,7 @@ type parsed struct {
 }
 
 var boolFlags = map[string]bool{"json": true, "pin": true, "unpin": true, "done": true, "undone": true,
-	"yes": true, "y": true, "needs-reply": true, "no-browser": true, "help": true, "h": true, "version": true, "v": true}
+	"yes": true, "y": true, "needs-reply": true, "awaiting-reply": true, "no-browser": true, "help": true, "h": true, "version": true, "v": true}
 
 func parse(args []string) parsed {
 	p := parsed{flags: map[string]string{}}

@@ -24,6 +24,7 @@ Usage:
                                                           --reply-to ID  --wait SECONDS
                                                           --needs-reply (you expect an answer)
   otto agent inbox               Messages for you        --to NAME  --status new|read|replied  --limit N
+                                                          --awaiting-reply (only those that need an answer, not yet answered)
   otto agent get <id>            Read one in full (marks it as read)
   otto agent reply <id> <text>   Answer a message (goes to its sender, same conversation)
   otto agent thread <id>         The whole conversation  (id of any message in it)
@@ -221,6 +222,9 @@ func agentInbox(g *globals, p parsed) int {
 		if n, err := strconv.Atoi(v); err == nil {
 			a["limit"] = n
 		}
+	}
+	if p.has("awaiting-reply") {
+		a["awaiting_reply"] = true
 	}
 	return agentShow(g, "list-agent-messages", a, "messages")
 }
