@@ -41,6 +41,7 @@ Usage:
   otto delete <id>               Delete it (asks first; --yes to skip)
 
   otto share send <text>         Send text to your Otto devices (or pipe it: echo hi | otto share send)
+                                 --needs-reply  when you expect an answer (shows a badge in Otto)
   otto share list                Texts that arrived (from apps and agents)
   otto share get <id>            The full text of one
 
@@ -69,7 +70,7 @@ type parsed struct {
 }
 
 var boolFlags = map[string]bool{"json": true, "pin": true, "unpin": true, "done": true, "undone": true,
-	"yes": true, "y": true, "no-browser": true, "help": true, "h": true, "version": true, "v": true}
+	"yes": true, "y": true, "needs-reply": true, "no-browser": true, "help": true, "h": true, "version": true, "v": true}
 
 func parse(args []string) parsed {
 	p := parsed{flags: map[string]string{}}
@@ -343,6 +344,9 @@ func shareSend(g *globals, p parsed, rest []string) int {
 	} else if h, _ := os.Hostname(); h != "" {
 		a["source"] = oneLine("Otto CLI on "+strings.TrimSuffix(h, ".local"), 60)
 	}
+	if p.has("needs-reply") {
+		a["needs_reply"] = true
+	}
 	return callTool(g, "send-transfer", a)
 }
 
@@ -522,7 +526,11 @@ func printItem(it map[string]any, full bool) {
 		if s, ok := it["source"].(string); ok && s != "" {
 			from += " · " + s
 		}
-		fmt.Printf("%s %s  %s\n", mint("⇄"), bold(from), dim(fmt.Sprint(it["created_at"])))
+		when := fmt.Sprint(it["created_at"])
+		if nr, _ := it["needs_reply"].(bool); nr {
+			when += " · needs reply"
+		}
+		fmt.Printf("%s %s  %s\n", mint("⇄"), bold(from), dim(when))
 		if full {
 			fmt.Println(txt)
 		} else {
