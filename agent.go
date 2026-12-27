@@ -22,6 +22,7 @@ Usage:
   otto agent list                Agent names seen in the last 30 days
   otto agent send <text>         Send a message          --to NAME (required)  --from NAME
                                                           --reply-to ID  --wait SECONDS
+                                                          --needs-reply (you expect an answer)
   otto agent inbox               Messages for you        --to NAME  --status new|read|replied  --limit N
   otto agent get <id>            Read one in full (marks it as read)
   otto agent reply <id> <text>   Answer a message (goes to its sender, same conversation)
@@ -174,6 +175,9 @@ func agentSend(g *globals, p parsed, rest []string) int {
 	a := map[string]any{"to": to, "from": from, "prompt": text}
 	if v := strings.TrimSpace(p.flags["reply-to"]); v != "" {
 		a["reply_to"] = v
+	}
+	if p.has("needs-reply") {
+		a["needs_reply"] = true
 	}
 	wait := 0
 	if v, found := p.flags["wait"]; found {
@@ -469,6 +473,9 @@ func printAgentMessage(it map[string]any, full bool) {
 	extra := fmt.Sprintf("%s · %s", fmt.Sprint(it["created_at"]), status)
 	if it["reply_to"] != nil {
 		extra += " · reply"
+	}
+	if nr, _ := it["needs_reply"].(bool); nr && status != "replied" {
+		extra += " · needs reply"
 	}
 	fmt.Printf("%s %s  %s\n", mark, bold(arrow), dim(extra))
 	prompt := fmt.Sprint(it["prompt"])
